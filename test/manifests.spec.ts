@@ -1,0 +1,273 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { describe, expect, it } from 'vitest';
+
+/**
+ * The plugin's manifests, held to one another and to the published rules of the hosts that list
+ * them, each rule quoted where a check keeps something out.
+ */
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const PLUGIN = 'plugins/xipsign';
+const ICON = `${PLUGIN}/.claude-plugin/icon.png`;
+/** The tools of XipSign's MCP server that the skill takes the assistant through. */
+const TOOLS = [
+  'find_envelopes',
+  'get_envelope',
+  'get_signed_document',
+  'void_envelope',
+  'start_envelope',
+];
+/** XipSign's own hosts, where every link of a listing goes, so that each names one publisher. */
+const HOSTS = ['xipsign.com', 'developer.xipsign.com'];
+const LINKS = ['websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL'];
+const IMAGE = /\.(png|jpe?g|gif|webp|svg|ico|avif|bmp)$/i;
+const FONT = /\.(woff2?|ttf|otf|eot)$/i;
+
+interface Base {
+  name: string;
+  version: string;
+  description: string;
+  author: { name: string; url: string };
+  homepage: string;
+  repository: string;
+  license: string;
+  keywords: string[];
+}
+
+interface OpenAiInterface {
+  displayName: string;
+  shortDescription: string;
+  longDescription: string;
+  capabilities: string[];
+  websiteURL: string;
+  supportURL: string;
+  privacyPolicyURL: string;
+  termsOfServiceURL: string;
+  defaultPrompt: string[];
+  composerIcon: string;
+  logo: string;
+}
+
+interface ClaudeManifest extends Base {
+  documentationUrl: string;
+  supportUrl: string;
+  privacyPolicyUrl: string;
+  termsOfServiceUrl: string;
+}
+
+interface CodexManifest extends Base {
+  skills: string;
+  mcpServers: string;
+  interface: OpenAiInterface;
+}
+
+interface AgentManifest extends Base {
+  extensions: { 'com.openai': { interface: OpenAiInterface } };
+}
+
+interface McpFile {
+  mcpServers: Record<string, { type: string; url: string }>;
+}
+
+function read(path: string): string {
+  return readFileSync(join(ROOT, path), 'utf8');
+}
+
+function readJson<T>(path: string): T {
+  return JSON.parse(read(path)) as T;
+}
+
+/** Every file of the repository by its path from the root, but git's and the install's own. */
+function files(folder = ''): string[] {
+  return readdirSync(join(ROOT, folder), { withFileTypes: true }).flatMap((entry): string[] => {
+    const path = folder === '' ? entry.name : `${folder}/${entry.name}`;
+    if (!entry.isDirectory()) return [path];
+    return ['.git', 'node_modules', 'dist'].includes(entry.name) ? [] : files(path);
+  });
+}
+
+function withoutLinks(face: OpenAiInterface): Record<string, unknown> {
+  return Object.fromEntries(Object.entries(face).filter(([key]) => !LINKS.includes(key)));
+}
+
+/** A link of one listing: https, on XipSign's own host, with that listing's tags. */
+function expectListingLink(link: string, source: string, campaign: string): void {
+  const url = new URL(link);
+  expect(url.protocol).toBe('https:');
+  expect(HOSTS).toContain(url.hostname);
+  expect(url.searchParams.get('utm_source')).toBe(source);
+  expect(url.searchParams.get('utm_medium')).toBe('referral');
+  expect(url.searchParams.get('utm_campaign')).toBe(campaign);
+}
+
+const claude = readJson<ClaudeManifest>(`${PLUGIN}/.claude-plugin/plugin.json`);
+const codex = readJson<CodexManifest>(`${PLUGIN}/.codex-plugin/plugin.json`);
+const agent = readJson<AgentManifest>(`${PLUGIN}/plugin.json`);
+const chatgpt = agent.extensions['com.openai'].interface;
+
+describe('the three manifests', () => {
+  it('name one plugin, at one version, by one author, with one license and one set of keywords', () => {
+    for (const manifest of [codex, agent]) {
+      for (const field of [
+        'name',
+        'version',
+        'author',
+        'homepage',
+        'repository',
+        'license',
+        'keywords',
+      ] as const) {
+        expect(manifest[field]).toEqual(claude[field]);
+      }
+    }
+  });
+
+  it('give Codex and ChatGPT one description and one interface, each with its own links', () => {
+    expect(agent.description).toBe(codex.description);
+    expect(withoutLinks(chatgpt)).toEqual(withoutLinks(codex.interface));
+  });
+});
+
+describe('the two marketplace files', () => {
+  it('each list the plugin by its name, from its folder', () => {
+    const forClaude = readJson<{
+      plugins: { name: string; source: string; description: string }[];
+    }>('.claude-plugin/marketplace.json');
+    const forCodex = readJson<{
+      plugins: { name: string; source: { source: string; path: string } }[];
+    }>('.agents/plugins/marketplace.json');
+
+    expect(forClaude.plugins.map((each) => [each.name, each.source, each.description])).toEqual([
+      [claude.name, `./${PLUGIN}`, claude.description],
+    ]);
+    expect(
+      forCodex.plugins.map((each) => [each.name, each.source.source, each.source.path]),
+    ).toEqual([[claude.name, 'local', `./${PLUGIN}`]]);
+  });
+});
+
+describe('the icon', () => {
+  // Claude Code's plugin validator: "Add a square PNG to the plugin folder at
+  // .claude-plugin/icon.png". Both OpenAI manifests show that same file, and the plugin carries no
+  // other image and no font.
+  it('is the one image the repository holds, with no font, and both OpenAI manifests show it', () => {
+    const all = files();
+    expect(all.filter((path) => IMAGE.test(path))).toEqual([ICON]);
+    expect(all.filter((path) => FONT.test(path))).toEqual([]);
+    for (const face of [codex.interface, chatgpt]) {
+      expect(join(PLUGIN, face.composerIcon)).toBe(ICON);
+      expect(join(PLUGIN, face.logo)).toBe(ICON);
+    }
+  });
+
+  // Claude Code's plugin validator: "a square PNG or JPEG in the plugin: 512 to 2048 px on each side,
+  // under 2 MB".
+  it('is a square PNG, 512 to 2048 px on each side and under 2 MB', () => {
+    const bytes = readFileSync(join(ROOT, ICON));
+    expect(bytes.subarray(0, 8).toString('hex')).toBe('89504e470d0a1a0a');
+    const width = bytes.readUInt32BE(16);
+    expect(bytes.readUInt32BE(20)).toBe(width);
+    expect(width).toBeGreaterThanOrEqual(512);
+    expect(width).toBeLessThanOrEqual(2048);
+    expect(bytes.length).toBeLessThan(2 * 1024 * 1024);
+  });
+});
+
+describe("each listing's links", () => {
+  it("carry Claude Code's tags in Claude's manifest and in the plugin's README", () => {
+    for (const link of [
+      claude.documentationUrl,
+      claude.supportUrl,
+      claude.privacyPolicyUrl,
+      claude.termsOfServiceUrl,
+    ]) {
+      expectListingLink(link, 'claude-plugins', 'claude-code');
+    }
+    const links = [...read(`${PLUGIN}/README.md`).matchAll(/\]\((https:[^)\s]+)\)/g)].map(
+      (match) => match[1] ?? '',
+    );
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expectListingLink(link, 'claude-plugins', 'claude-code');
+  });
+
+  it("carry Codex's tags in Codex's manifest and ChatGPT's in the ChatGPT one", () => {
+    for (const [face, source, campaign] of [
+      [codex.interface, 'codex-plugins', 'codex'],
+      [chatgpt, 'chatgpt-apps', 'chatgpt'],
+    ] as const) {
+      for (const link of [
+        face.websiteURL,
+        face.supportURL,
+        face.privacyPolicyURL,
+        face.termsOfServiceURL,
+      ]) {
+        expectListingLink(link, source, campaign);
+      }
+    }
+  });
+});
+
+describe('the MCP server', () => {
+  it("is one server at one https address in both files, the one each README's sign-in names", () => {
+    const forClaudeAndCodex = readJson<McpFile>(`${PLUGIN}/.mcp.json`);
+    const forAgents = readJson<McpFile>(`${PLUGIN}/mcp.json`);
+    const names = Object.keys(forClaudeAndCodex.mcpServers);
+    expect(names).toHaveLength(1);
+    expect(Object.keys(forAgents.mcpServers)).toEqual(names);
+
+    const name = names[0] ?? '';
+    const server = forClaudeAndCodex.mcpServers[name];
+    expect(server?.type).toBe('http');
+    expect(forAgents.mcpServers[name]?.type).toBe('streamable-http');
+    expect(forAgents.mcpServers[name]?.url).toBe(server?.url);
+    expect(new URL(server?.url ?? '').protocol).toBe('https:');
+    expect(join(PLUGIN, codex.mcpServers)).toBe(`${PLUGIN}/.mcp.json`);
+    for (const readme of ['README.md', `${PLUGIN}/README.md`]) {
+      expect(read(readme)).toContain(`plugin:${claude.name}:${name}`);
+    }
+  });
+});
+
+describe('the words OpenAI lists', () => {
+  // OpenAI's rules for a listing's words: "Do not advertise pricing, subscriptions, free trials,
+  // discounts, or promotions", and no "MCP" or "Plugin" in the name.
+  it('advertise no price, subscription, free trial, discount or promotion', () => {
+    for (const face of [codex.interface, chatgpt]) {
+      const words = [
+        codex.description,
+        face.displayName,
+        face.shortDescription,
+        face.longDescription,
+        ...face.capabilities,
+        ...face.defaultPrompt,
+      ].join('\n');
+      expect(words).not.toMatch(
+        /\$|\bfree\b|\bprices?\b|\bpricing\b|\bsubscri|\btrials?\b|\bdiscounts?\b|\bpromo/i,
+      );
+    }
+  });
+
+  it('keep "MCP" and "Plugin" out of the name', () => {
+    for (const face of [codex.interface, chatgpt]) {
+      expect(face.displayName).not.toMatch(/mcp|plugin/i);
+    }
+  });
+});
+
+describe('the skill', () => {
+  it("is named for its folder, has a description, and takes the assistant through the server's tools", () => {
+    const folder = join(PLUGIN, codex.skills);
+    const skills = readdirSync(join(ROOT, folder));
+    expect(skills.length).toBeGreaterThan(0);
+    const bodies = skills.map((skill) => {
+      const body = read(join(folder, skill, 'SKILL.md'));
+      const front = /^---\n([\s\S]*?)\n---\n/.exec(body)?.[1] ?? '';
+      expect(front).toMatch(new RegExp(`^name: ${skill}$`, 'm'));
+      expect(front).toMatch(/^description: \S/m);
+      return body;
+    });
+    for (const tool of TOOLS) expect(bodies.join('\n')).toContain(`\`${tool}\``);
+  });
+});

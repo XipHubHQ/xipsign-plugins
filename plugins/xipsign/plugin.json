@@ -1,0 +1,45 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "xipsign",
+  "version": "1.0.0",
+  "description": "See who still has to sign, start an envelope, and get the signed copy.",
+  "author": {
+    "name": "XipHub",
+    "url": "https://xiphub.com"
+  },
+  "homepage": "https://xipsign.com",
+  "repository": "https://github.com/XipHubHQ/xipsign-plugins",
+  "license": "MIT",
+  "keywords": ["xipsign", "e-signature", "mcp"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "XipSign",
+        "shortDescription": "See who still has to sign, start an envelope, and get the signed copy.",
+        "longDescription": "Has the buyer signed yet? Who are we still waiting on? Ask your assistant, and it checks your XipSign and tells you.\n\nWhen something new needs a signature, tell your assistant who signs and in what order. It opens a new envelope in XipSign with their names filled in. You add the document, place the fields and send it.\n\nThey sign on any phone, with no account.\n\nOnce everyone has signed, ask for the signed copy. It comes with a certificate that shows who signed and when.",
+        "developerName": "XipHub",
+        "category": "Productivity",
+        "capabilities": [
+          "Find envelopes",
+          "Get an envelope",
+          "Start an envelope",
+          "Get the signed document",
+          "Cancel an envelope"
+        ],
+        "websiteURL": "https://xipsign.com/?utm_source=chatgpt-apps&utm_medium=referral&utm_campaign=chatgpt",
+        "supportURL": "https://xipsign.com/contact?utm_source=chatgpt-apps&utm_medium=referral&utm_campaign=chatgpt",
+        "privacyPolicyURL": "https://xipsign.com/legal/privacy?utm_source=chatgpt-apps&utm_medium=referral&utm_campaign=chatgpt",
+        "termsOfServiceURL": "https://xipsign.com/legal/terms?utm_source=chatgpt-apps&utm_medium=referral&utm_campaign=chatgpt",
+        "defaultPrompt": [
+          "Who still hasn't signed?",
+          "Start an envelope for Jordan Reyes at jordan@example.com.",
+          "Get me the signed copy of the Alder Court agreement."
+        ],
+        "brandColor": "#1788B0",
+        "brandColorDark": "#5EC1EB",
+        "composerIcon": "./.claude-plugin/icon.png",
+        "logo": "./.claude-plugin/icon.png"
+      }
+    }
+  }
+}

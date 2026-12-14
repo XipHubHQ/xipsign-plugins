@@ -1,0 +1,20 @@
+{
+  "name": "xipsign-plugins",
+  "interface": {
+    "displayName": "XipSign"
+  },
+  "plugins": [
+    {
+      "name": "xipsign",
+      "source": {
+        "source": "local",
+        "path": "./plugins/xipsign"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
