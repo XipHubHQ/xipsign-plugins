@@ -3,7 +3,6 @@
   "owner": {
     "name": "XipHub"
   },
-  "description": "XipSign's plugin: its MCP server and the Envelopes skill.",
   "plugins": [
     {
       "name": "xipsign",
