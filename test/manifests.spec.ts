@@ -32,7 +32,6 @@ interface Base {
   author: { name: string; url: string };
   homepage: string;
   repository: string;
-  license: string;
   keywords: string[];
 }
 
@@ -108,7 +107,7 @@ const agent = readJson<AgentManifest>(`${PLUGIN}/plugin.json`);
 const chatgpt = agent.extensions['com.openai'].interface;
 
 describe('the three manifests', () => {
-  it('name one plugin, at one version, by one author, with one license and one set of keywords', () => {
+  it('name one plugin, at one version, by one author, with one set of keywords', () => {
     for (const manifest of [codex, agent]) {
       for (const field of [
         'name',
@@ -116,7 +115,6 @@ describe('the three manifests', () => {
         'author',
         'homepage',
         'repository',
-        'license',
         'keywords',
       ] as const) {
         expect(manifest[field]).toEqual(claude[field]);

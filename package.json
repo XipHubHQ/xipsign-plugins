@@ -14,7 +14,6 @@
     "name": "XipSign",
     "url": "https://xipsign.com"
   },
-  "license": "MIT",
   "type": "module",
   "packageManager": "pnpm@10.23.0",
   "scripts": {
