@@ -29,9 +29,8 @@
     "privacyPolicyURL": "https://xipsign.com/legal/privacy?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
     "termsOfServiceURL": "https://xipsign.com/legal/terms?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
     "defaultPrompt": [
-      "Who still hasn't signed?",
-      "Start an envelope for Jordan Reyes at jordan@example.com.",
-      "Get me the signed copy of the Alder Court agreement."
+      "Which envelopes are still waiting on a signer?",
+      "Start an envelope for Jordan Reyes, jordan.reyes@example.com, to sign."
     ],
     "brandColor": "#1788B0",
     "brandColorDark": "#5EC1EB",

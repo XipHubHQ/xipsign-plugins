@@ -30,9 +30,8 @@
         "privacyPolicyURL": "https://xipsign.com/legal/privacy?utm_source=chatgpt-apps&utm_medium=referral&utm_campaign=chatgpt",
         "termsOfServiceURL": "https://xipsign.com/legal/terms?utm_source=chatgpt-apps&utm_medium=referral&utm_campaign=chatgpt",
         "defaultPrompt": [
-          "Who still hasn't signed?",
-          "Start an envelope for Jordan Reyes at jordan@example.com.",
-          "Get me the signed copy of the Alder Court agreement."
+          "Which envelopes are still waiting on a signer?",
+          "Start an envelope for Jordan Reyes, jordan.reyes@example.com, to sign."
         ],
         "brandColor": "#1788B0",
         "brandColorDark": "#5EC1EB",
