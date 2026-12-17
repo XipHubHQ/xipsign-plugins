@@ -1,0 +1,13 @@
+{
+  "name": "xipsign-plugins",
+  "owner": {
+    "name": "XipHub"
+  },
+  "plugins": [
+    {
+      "name": "xipsign",
+      "source": "./plugins/xipsign",
+      "description": "Ask Claude who still has to sign, start an envelope, and get the signed copy."
+    }
+  ]
+}

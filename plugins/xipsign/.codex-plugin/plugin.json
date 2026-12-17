@@ -1,0 +1,41 @@
+{
+  "name": "xipsign",
+  "version": "1.0.0",
+  "description": "See who still has to sign",
+  "author": {
+    "name": "XipHub",
+    "url": "https://xiphub.com"
+  },
+  "homepage": "https://xipsign.com",
+  "repository": "https://github.com/XipHubHQ/xipsign-plugins",
+  "license": "MIT",
+  "keywords": ["e-signature", "mcp"],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "XipSign",
+    "shortDescription": "See who still has to sign",
+    "longDescription": "See who still has to sign, start an envelope with its people filled in, get the signed copy, and cancel an envelope that's out for signature. For people who send documents for signature with XipSign. You add the document, place the fields and send it in XipSign.",
+    "developerName": "XipHub",
+    "category": "Productivity",
+    "capabilities": [
+      "Find envelopes",
+      "Get an envelope",
+      "Get the signed document",
+      "Cancel an envelope",
+      "Start an envelope"
+    ],
+    "websiteURL": "https://xipsign.com/?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
+    "supportURL": "https://xipsign.com/contact?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
+    "privacyPolicyURL": "https://xipsign.com/legal/privacy?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
+    "termsOfServiceURL": "https://xipsign.com/legal/terms?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
+    "defaultPrompt": [
+      "Which envelopes are still waiting on a signer?",
+      "Start an envelope for Jordan Reyes, jordan.reyes@example.com, to sign."
+    ],
+    "brandColor": "#1788B0",
+    "brandColorDark": "#5EC1EB",
+    "composerIcon": "./.claude-plugin/icon.png",
+    "logo": "./.claude-plugin/icon.png"
+  }
+}
