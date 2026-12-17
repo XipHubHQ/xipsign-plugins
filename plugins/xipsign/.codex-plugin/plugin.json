@@ -20,9 +20,9 @@
     "capabilities": [
       "Find envelopes",
       "Get an envelope",
-      "Start an envelope",
       "Get the signed document",
-      "Cancel an envelope"
+      "Cancel an envelope",
+      "Start an envelope"
     ],
     "websiteURL": "https://xipsign.com/?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
     "supportURL": "https://xipsign.com/contact?utm_source=codex-plugins&utm_medium=referral&utm_campaign=codex",
