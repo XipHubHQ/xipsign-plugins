@@ -13,5 +13,6 @@
   "documentationUrl": "https://developer.xipsign.com/docs?utm_source=claude-plugins&utm_medium=referral&utm_campaign=claude-code",
   "supportUrl": "https://xipsign.com/contact?utm_source=claude-plugins&utm_medium=referral&utm_campaign=claude-code",
   "privacyPolicyUrl": "https://xipsign.com/legal/privacy?utm_source=claude-plugins&utm_medium=referral&utm_campaign=claude-code",
-  "termsOfServiceUrl": "https://xipsign.com/legal/terms?utm_source=claude-plugins&utm_medium=referral&utm_campaign=claude-code"
+  "termsOfServiceUrl": "https://xipsign.com/legal/terms?utm_source=claude-plugins&utm_medium=referral&utm_campaign=claude-code",
+  "keywords": ["e-signature", "mcp"]
 }
