@@ -1,7 +1,7 @@
 {
   "name": "xipsign",
   "version": "1.0.0",
-  "description": "See who still has to sign, start an envelope, and get the signed copy.",
+  "description": "See who still has to sign",
   "author": {
     "name": "XipHub",
     "url": "https://xiphub.com"
@@ -13,8 +13,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "XipSign",
-    "shortDescription": "See who still has to sign, start an envelope, and get the signed copy.",
-    "longDescription": "Has the buyer signed yet? Who are we still waiting on? Ask your assistant, and it checks your XipSign and tells you.\n\nWhen something new needs a signature, tell your assistant who signs and in what order. It opens a new envelope in XipSign with their names filled in. You add the document, place the fields and send it.\n\nThey sign on any phone, with no account.\n\nOnce everyone has signed, ask for the signed copy. It comes with a certificate that shows who signed and when.",
+    "shortDescription": "See who still has to sign",
+    "longDescription": "See who still has to sign, start an envelope with its people filled in, get the signed copy, and cancel an envelope that's out for signature. For people who send documents for signature with XipSign. You add the document, place the fields and send it in XipSign.",
     "developerName": "XipHub",
     "category": "Productivity",
     "capabilities": [

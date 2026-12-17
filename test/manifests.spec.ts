@@ -247,6 +247,14 @@ describe('the words OpenAI lists', () => {
     }
   });
 
+  // OpenAI's table of listing metadata, for the subtitle: "Subtitle shown with the name; required,
+  // at most 30 characters."
+  it('keep the subtitle within 30 characters', () => {
+    for (const face of [codex.interface, chatgpt]) {
+      expect(face.shortDescription.length).toBeLessThanOrEqual(30);
+    }
+  });
+
   it('keep "MCP" and "Plugin" out of the name', () => {
     for (const face of [codex.interface, chatgpt]) {
       expect(face.displayName).not.toMatch(/mcp|plugin/i);
