@@ -8,6 +8,7 @@
   },
   "homepage": "https://xipsign.com",
   "repository": "https://github.com/XipHubHQ/xipsign-plugins",
+  "license": "MIT",
   "keywords": ["e-signature", "mcp"],
   "skills": "./skills/",
   "mcpServers": "./.mcp.json",

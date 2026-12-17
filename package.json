@@ -10,10 +10,6 @@
     "type": "git",
     "url": "git+https://github.com/XipHubHQ/xipsign-plugins.git"
   },
-  "author": {
-    "name": "XipSign",
-    "url": "https://xipsign.com"
-  },
   "type": "module",
   "packageManager": "pnpm@10.23.0",
   "scripts": {
