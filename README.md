@@ -41,6 +41,16 @@ codex plugin add xipsign@xipsign-plugins
 Then start a new session, and connect XipSign when Codex asks. Ask Codex who still has to sign, or
 pick `envelopes` in `/skills`.
 
+## Gemini CLI
+
+```
+gemini extensions install https://github.com/XipHubHQ/xipsign-plugins
+```
+
+This adds the `xipsign` skill. Set `XIPSIGN_KEY` to a
+[XipSign API key](https://developer.xipsign.com/console/keys?utm_source=gemini-cli-extensions&utm_medium=referral&utm_campaign=gemini-cli-extensions), then ask Gemini CLI to send a
+PDF for signature or to find an envelope.
+
 ## Privacy, terms and help
 
 - [Privacy](https://xipsign.com/legal/privacy)

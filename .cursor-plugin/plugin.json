@@ -1,0 +1,13 @@
+{
+  "name": "xipsign",
+  "version": "1.0.0",
+  "description": "Send a PDF for signature with XipSign, see who still has to sign, get the signed copy, or cancel an envelope, with your XipSign API key.",
+  "author": {
+    "name": "XipHub"
+  },
+  "homepage": "https://xipsign.com/?utm_source=cursor-marketplace&utm_medium=referral&utm_campaign=cursor-marketplace",
+  "repository": "https://github.com/XipHubHQ/xipsign-plugins",
+  "license": "MIT",
+  "keywords": ["e-signature"],
+  "logo": "plugins/xipsign/.claude-plugin/icon.png"
+}
