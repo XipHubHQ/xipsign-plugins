@@ -26,7 +26,7 @@ and send it only to `https://api.xipsign.com`.
 
 A key that starts with `xipsign_key_test_` is a test key: its envelopes are free, and every page of
 the sealed copy has the word TEST across it. A key that starts with `xipsign_key_live_` sends real
-envelopes, which can be charged to your organization. Both email the recipients.
+envelopes, each billed to your organization. Both email the recipients.
 
 If an answer holds `error`, tell the person its `message`.
 
@@ -67,7 +67,7 @@ rm xipsign-start.json xipsign-end.json
 The answer is the envelope, with its `id`. Recipients sign in the order listed. For all at once, add
 `"routing": "at_once"` beside `"recipients"`.
 
-With no `fields`, nothing is drawn on the document's pages: each signature shows on the certificate
+With no `fields`, no signature is drawn on the document's pages: each signature shows on the certificate
 of completion, the signed copy's last pages. To put one on a page, add `fields`, as the
 [API reference](https://developer.xipsign.com/docs/reference?utm_source=agent-skill&utm_medium=referral&utm_campaign=agent-skill)
 gives them.
