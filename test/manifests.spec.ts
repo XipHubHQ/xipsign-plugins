@@ -10,6 +10,9 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PLUGIN = 'plugins/xipsign';
+/** The skill that calls XipSign's API with the person's key, where an assistant takes no plugin. */
+const API_SKILL = 'skills/xipsign';
+const API = 'https://api.xipsign.com';
 const ICON = `${PLUGIN}/.claude-plugin/icon.png`;
 /** The tools of XipSign's MCP server that the skill takes the assistant through. */
 const TOOLS = [
@@ -275,5 +278,58 @@ describe('the skill', () => {
       return body;
     });
     for (const tool of TOOLS) expect(bodies.join('\n')).toContain(`\`${tool}\``);
+  });
+});
+
+describe('the skill that calls the API with a key', () => {
+  const body = read(`${API_SKILL}/SKILL.md`);
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(body)?.[1] ?? '';
+  const commands = [...body.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap(([, block = '']) =>
+    block
+      .replace(/\\\n\s*/g, '')
+      .split('\n')
+      .filter((line) => /^\s*curl /.test(line)),
+  );
+  const section = (heading: string): string =>
+    (body.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0] ?? '').replace(/\s+/g, ' ');
+
+  // ClawHub's skill format: "ClawHub's security analysis checks that what your skill declares
+  // matches what it actually does", and "Do not add conflicting license terms in `SKILL.md`".
+  it('is named for its folder, declares the key it reads, and sets no license', () => {
+    expect(front).toMatch(/^name: xipsign$/m);
+    expect(front).toMatch(/^description: \S/m);
+    expect(front).toMatch(/requires:\n\s+env:\n\s+- XIPSIGN_KEY\n/);
+    expect(front).toMatch(/primaryEnv: XIPSIGN_KEY$/m);
+    expect(front).not.toMatch(/^license:/m);
+  });
+
+  it("sends the key to XipSign's API and nowhere else", () => {
+    const keyed = commands.filter((command) => command.includes('XIPSIGN_KEY'));
+    expect(keyed.length).toBeGreaterThan(0);
+    for (const command of keyed) {
+      const origins = [...command.matchAll(/https?:\/\/[^\s'"]+/g)].map(
+        ([url]) => new URL(url).origin,
+      );
+      expect(origins).toEqual([API]);
+    }
+    for (const command of commands.filter((each) => !keyed.includes(each))) {
+      expect(command).not.toContain('Authorization');
+    }
+  });
+
+  // ClawHub's acceptable use bars "spending/charging tools without clear human approval": a live
+  // key's envelope can be charged, and a cancel can't be undone.
+  it('has the assistant ask before it sends or cancels', () => {
+    expect(section('Send a document for signature')).toContain('send only once they say yes');
+    expect(section('Cancel an envelope')).toContain('only once they say to cancel it');
+  });
+
+  it("carries ClawHub's tags on each link", () => {
+    const links = [
+      ...body.matchAll(/\]\((https:[^)\s]+)\)/g),
+      ...front.matchAll(/homepage: (https:\S+)/g),
+    ].map((match) => match[1] ?? '');
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expectListingLink(link, 'clawhub', 'clawhub');
   });
 });
