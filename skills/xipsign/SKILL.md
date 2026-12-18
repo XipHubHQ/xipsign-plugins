@@ -15,13 +15,13 @@ metadata:
       - name: XIPSIGN_KEY
         required: true
         description: Your XipSign API key.
-    homepage: https://xipsign.com/?utm_source=clawhub&utm_medium=referral&utm_campaign=clawhub
+    homepage: https://xipsign.com/?utm_source=agent-skill&utm_medium=referral&utm_campaign=agent-skill
 ---
 
 # XipSign
 
 Every call goes to `https://api.xipsign.com` with the key in `XIPSIGN_KEY`. Make a key in
-[Keys](https://developer.xipsign.com/console/keys?utm_source=clawhub&utm_medium=referral&utm_campaign=clawhub) and set it as `XIPSIGN_KEY`. Never print the key,
+[Keys](https://developer.xipsign.com/console/keys?utm_source=agent-skill&utm_medium=referral&utm_campaign=agent-skill) and set it as `XIPSIGN_KEY`. Never print the key,
 and send it only to `https://api.xipsign.com`.
 
 A key that starts with `xipsign_key_test_` is a test key: its envelopes are free, and every page of
@@ -69,7 +69,7 @@ The answer is the envelope, with its `id`. Recipients sign in the order listed. 
 
 With no `fields`, nothing is drawn on the document's pages: each signature shows on the certificate
 of completion, the signed copy's last pages. To put one on a page, add `fields`, as the
-[API reference](https://developer.xipsign.com/docs/reference?utm_source=clawhub&utm_medium=referral&utm_campaign=clawhub)
+[API reference](https://developer.xipsign.com/docs/reference?utm_source=agent-skill&utm_medium=referral&utm_campaign=agent-skill)
 gives them.
 
 ## Who still has to sign

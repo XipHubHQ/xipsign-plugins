@@ -324,12 +324,13 @@ describe('the skill that calls the API with a key', () => {
     expect(section('Cancel an envelope')).toContain('only once they say to cancel it');
   });
 
-  it("carries ClawHub's tags on each link", () => {
+  // The one skill folder is listed in several places, so its links name the skill, not one of them.
+  it('tags each link as the shared skill', () => {
     const links = [
       ...body.matchAll(/\]\((https:[^)\s]+)\)/g),
       ...front.matchAll(/homepage: (https:\S+)/g),
     ].map((match) => match[1] ?? '');
     expect(links.length).toBeGreaterThan(0);
-    for (const link of links) expectListingLink(link, 'clawhub', 'clawhub');
+    for (const link of links) expectListingLink(link, 'agent-skill', 'agent-skill');
   });
 });
