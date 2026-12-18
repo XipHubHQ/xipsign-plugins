@@ -1,0 +1,5 @@
+{
+  "name": "xipsign",
+  "version": "1.0.0",
+  "description": "Send a PDF for signature with XipSign, see who still has to sign, get the signed copy, or cancel an envelope, with your XipSign API key."
+}

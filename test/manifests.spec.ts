@@ -10,6 +10,9 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const PLUGIN = 'plugins/xipsign';
+/** The skill that calls XipSign's API with the person's key, where an assistant takes no plugin. */
+const API_SKILL = 'skills/xipsign';
+const API = 'https://api.xipsign.com';
 const ICON = `${PLUGIN}/.claude-plugin/icon.png`;
 /** The tools of XipSign's MCP server that the skill takes the assistant through. */
 const TOOLS = [
@@ -64,6 +67,24 @@ interface CodexManifest extends Base {
 
 interface AgentManifest extends Base {
   extensions: { 'com.openai': { interface: OpenAiInterface } };
+}
+
+interface CursorManifest {
+  name: string;
+  version: string;
+  description: string;
+  author: { name: string };
+  homepage: string;
+  repository: string;
+  license: string;
+  keywords: string[];
+  logo: string;
+}
+
+interface GeminiManifest {
+  name: string;
+  version: string;
+  description: string;
 }
 
 interface McpFile {
@@ -275,5 +296,120 @@ describe('the skill', () => {
       return body;
     });
     for (const tool of TOOLS) expect(bodies.join('\n')).toContain(`\`${tool}\``);
+  });
+});
+
+describe('the skill that calls the API with a key', () => {
+  const body = read(`${API_SKILL}/SKILL.md`);
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(body)?.[1] ?? '';
+  const commands = [...body.matchAll(/```bash\n([\s\S]*?)```/g)].flatMap(([, block = '']) =>
+    block
+      .replace(/\\\n\s*/g, '')
+      .split('\n')
+      .filter((line) => /^\s*curl /.test(line)),
+  );
+  const section = (heading: string): string =>
+    (body.split(`\n## ${heading}\n`)[1]?.split('\n## ')[0] ?? '').replace(/\s+/g, ' ');
+
+  // ClawHub's skill format: "ClawHub's security analysis checks that what your skill declares
+  // matches what it actually does", and "Do not add conflicting license terms in `SKILL.md`".
+  it('is named for its folder, declares the key it reads, and sets no license', () => {
+    expect(front).toMatch(/^name: xipsign$/m);
+    expect(front).toMatch(/^description: \S/m);
+    expect(front).toMatch(/requires:\n\s+env:\n\s+- XIPSIGN_KEY\n/);
+    expect(front).toMatch(/primaryEnv: XIPSIGN_KEY$/m);
+    expect(front).not.toMatch(/^license:/m);
+  });
+
+  it("sends the key to XipSign's API and nowhere else", () => {
+    const keyed = commands.filter((command) => command.includes('XIPSIGN_KEY'));
+    expect(keyed.length).toBeGreaterThan(0);
+    for (const command of keyed) {
+      const origins = [...command.matchAll(/https?:\/\/[^\s'"]+/g)].map(
+        ([url]) => new URL(url).origin,
+      );
+      expect(origins).toEqual([API]);
+    }
+    for (const command of commands.filter((each) => !keyed.includes(each))) {
+      expect(command).not.toContain('Authorization');
+    }
+  });
+
+  // ClawHub's acceptable use bars "spending/charging tools without clear human approval": a live
+  // key's envelope is billed.
+  it('has the assistant ask before it sends', () => {
+    expect(section('Send a document for signature')).toContain('send only once they say yes');
+  });
+
+  // A cancel can't be undone.
+  it('has the assistant ask before it cancels', () => {
+    expect(section('Cancel an envelope')).toContain('only once they say to cancel it');
+  });
+
+  // The one skill folder is listed in several places, so its links name the skill, not one of them.
+  it('tags each link as the shared skill', () => {
+    const links = [
+      ...body.matchAll(/\]\((https:[^)\s]+)\)/g),
+      ...front.matchAll(/homepage: (https:\S+)/g),
+    ].map((match) => match[1] ?? '');
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) expectListingLink(link, 'agent-skill', 'agent-skill');
+  });
+});
+
+describe("the skill's listings in Cursor and Gemini CLI", () => {
+  const front = /^---\n([\s\S]*?)\n---\n/.exec(read(`${API_SKILL}/SKILL.md`))?.[1] ?? '';
+  const sentence = /^description: (.+?\.) Use when/m.exec(front)?.[1];
+  // Cursor: "`name` is unique, lowercase, kebab-case", and "All paths in manifest are relative and
+  // valid (no `..`, no absolute paths)". Its manifest is at the plugin root, whose `skills/` folder
+  // it finds on its own.
+  const cursor = readJson<CursorManifest>('.cursor-plugin/plugin.json');
+  // Gemini CLI: "Ensure your `gemini-extension.json` file is in the absolute root of the
+  // repository", its `name` "lowercase or numbers and use dashes instead of underscores or
+  // spaces", and "Place skill definitions in a `skills/` directory".
+  const gemini = readJson<GeminiManifest>('gemini-extension.json');
+
+  it("name the skill's folder, at the plugin's version, with the skill's own first sentence", () => {
+    expect(sentence).toBeDefined();
+    for (const manifest of [cursor, gemini]) {
+      expect(manifest.name).toBe('xipsign');
+      expect(API_SKILL).toBe(`skills/${manifest.name}`);
+      expect(manifest.name).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      expect(manifest.version).toBe(claude.version);
+      expect(manifest.description).toBe(sentence);
+    }
+    expect(cursor.author.name).toBe(claude.author.name);
+    expect(cursor.repository).toBe(claude.repository);
+    expect(claude.keywords).toEqual(expect.arrayContaining(cursor.keywords));
+  });
+
+  // Neither host sends a client ID metadata document, so neither signs in to XipSign's MCP server
+  // yet: each lists the skill alone, and a manifest that named a server would offer a sign-in that
+  // cannot finish.
+  it('name no MCP server', () => {
+    for (const manifest of [cursor, gemini]) {
+      expect(Object.keys(manifest).filter((key) => /mcp/i.test(key))).toEqual([]);
+    }
+    expect(
+      files().filter(
+        (path) => /(^|\/)\.?mcp[^/]*\.json$/.test(path) && !path.startsWith(`${PLUGIN}/`),
+      ),
+    ).toEqual([]);
+  });
+
+  it("show the plugin's one icon, by a path inside the repository", () => {
+    expect(cursor.logo).toBe(ICON);
+    expect(cursor.logo).not.toMatch(/^\/|\.\./);
+  });
+
+  it("carry each directory's own tags", () => {
+    expectListingLink(cursor.homepage, 'cursor-marketplace', 'cursor-marketplace');
+    const section = read('README.md').split('\n## Gemini CLI\n')[1]?.split('\n## ')[0] ?? '';
+    expect(section).toContain(`gemini extensions install ${claude.repository}\n`);
+    const links = [...section.matchAll(/\]\((https:[^)\s]+)\)/g)].map((match) => match[1] ?? '');
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expectListingLink(link, 'gemini-cli-extensions', 'gemini-cli-extensions');
+    }
   });
 });
