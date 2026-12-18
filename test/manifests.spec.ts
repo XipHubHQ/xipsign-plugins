@@ -336,9 +336,13 @@ describe('the skill that calls the API with a key', () => {
   });
 
   // ClawHub's acceptable use bars "spending/charging tools without clear human approval": a live
-  // key's envelope is billed, and a cancel can't be undone.
-  it('has the assistant ask before it sends or cancels', () => {
+  // key's envelope is billed.
+  it('has the assistant ask before it sends', () => {
     expect(section('Send a document for signature')).toContain('send only once they say yes');
+  });
+
+  // A cancel can't be undone.
+  it('has the assistant ask before it cancels', () => {
     expect(section('Cancel an envelope')).toContain('only once they say to cancel it');
   });
 
