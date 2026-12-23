@@ -1,7 +1,7 @@
 ---
 name: xipsign
 description: Send a PDF for signature with XipSign, see who still has to sign, get the signed copy, or cancel an envelope, with your XipSign API key. Use when someone asks to send a document for signature, who still has to sign, for the signed copy, or to cancel an envelope.
-version: 1.0.0
+version: 1.0.1
 metadata:
   openclaw:
     requires:
@@ -33,8 +33,11 @@ If an answer holds `error`, tell the person its `message`.
 ## Send a document for signature
 
 Ask the person for the PDF, at most 25 MB, a title, and each recipient's name and email address, in
-the order they sign, and who only gets a copy (`"role": "copy"`), at most 10 recipients. Use only the
-names and addresses they give you.
+the order they take their turns, at most 10 recipients: who signs, who approves
+(`"role": "approver"`) and who only gets a copy (`"role": "copy"`). At least one signs. For a signer
+who signs in person, on someone else's device, ask for that person's address too and send it as
+`host_email`: the link goes there, and `email` stays the signer's own. Use only the names and
+addresses they give you.
 
 An envelope expires 14 days from now unless they name another day, at most 365 days away. In
 `expires_at`, replace `YYYY-MM-DD` with that day.
@@ -64,8 +67,8 @@ EOF
 rm xipsign-start.json xipsign-end.json
 ```
 
-The answer is the envelope, with its `id`. Recipients sign in the order listed. For all at once, add
-`"routing": "at_once"` beside `"recipients"`.
+The answer is the envelope, with its `id`. Signers and approvers take their turns in the order listed.
+For all at once, add `"routing": "at_once"` beside `"recipients"`.
 
 With no `fields`, no signature is drawn on the document's pages: each signature shows on the certificate
 of completion, the signed copy's last pages. To put one on a page, add `fields`, as the

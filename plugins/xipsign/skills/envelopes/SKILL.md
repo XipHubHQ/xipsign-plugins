@@ -30,9 +30,11 @@ signed copy until its `status` is `completed`.
 
 ## Start an envelope
 
-Ask the person who signs, with each one's name and email address, in the order they sign, and who
-only gets a copy. Use only the names and addresses they give you. Then call `start_envelope` with
-those people in that order, and the title if they gave one.
+Ask the person who signs, who approves and who only gets a copy, with each one's name and email
+address, in the order they take their turns. At least one signs. For a signer who signs in person,
+on someone else's device, ask for that person's address too and pass it as `host_email`: the link
+goes there. Use only the names and addresses they give you. Then call `start_envelope` with those
+people in that order, each with their role, and the title if they gave one.
 
 It answers a link to a new envelope in XipSign with the title and the people filled in. Give the
 person the link: they open it, add the document, place the fields and send it. Nothing is sent,
