@@ -21,8 +21,9 @@ Tell the person who each envelope is waiting on, by name.
 
 For one envelope, call `get_envelope` with its `id`. Each of its `recipients` has a `role`,
 `signer`, `approver` or `copy`, and a `status`: `pending`, `opened`, `adopted`, `signed`,
-`approved`, `declined` or `handed_off`, with `signed_at` once they've signed, and `declined_at` and
-`decline_reason` if they declined.
+`approved`, `declined` or `handed_off`, with `signed_at` or `approved_at` once they have,
+`declined_at` and `decline_reason` if they declined, and `handed_off_to`, the `id` of who took their
+turn, if they handed it on.
 
 An envelope whose `status` is `signed` has every signature and is waiting on its seal. It has no
 signed copy until its `status` is `completed`.
