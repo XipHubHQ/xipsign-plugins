@@ -42,8 +42,9 @@ addresses they give you.
 An envelope expires 14 days from now unless they name another day, at most 365 days away. In
 `expires_at`, replace `YYYY-MM-DD` with that day.
 
-Before you send, show them the title, the file, every recipient and the day it expires, say whether
-the key is a test or a live key, and send only once they say yes. Ask again for each envelope.
+Before you send, show them the title, the file, every recipient with their role and any host's
+address, and the day it expires, say whether the key is a test or a live key, and send only once they
+say yes. Ask again for each envelope.
 
 Set `REQUEST_ID` to a new unique text for each envelope, such as a UUID, and use the same one again only
 to retry the same request. Put the file's name, the title and each name and address into the JSON as
