@@ -80,7 +80,7 @@ curl -sS 'https://api.xipsign.com/envelopes?state=waiting' -H "Authorization: Be
 
 The other states are `completed`, `declined`, `expired` and `canceled`. It lists the newest first.
 If `has_more` is true, pass `next_cursor` as `starting_after` for the page after. `waiting_on` names
-the signers whose turn it is, and `declined_by` the signer who declined, if one did. Tell the person
+those whose turn it is, and `declined_by` who declined, if anyone did. Tell the person
 who each envelope is waiting on, by name.
 
 To find one by words in its title, or in a recipient's name or email address:
@@ -100,8 +100,9 @@ For one envelope:
 curl -sS https://api.xipsign.com/envelopes/ID -H "Authorization: Bearer $XIPSIGN_KEY"
 ```
 
-Each of its `recipients` has a `role`, `signer` or
-`copy`, and a `status`: `pending`, `opened`, `adopted`, `signed` or `declined`.
+Each of its `recipients` has a `role`, `signer`,
+`approver` or `copy`, and a `status`: `pending`, `opened`, `adopted`, `signed`, `approved`,
+`declined` or `handed_off`.
 
 ## Get the signed copy
 
