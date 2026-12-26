@@ -378,6 +378,7 @@ describe("the skill's listings in Cursor and Gemini CLI", () => {
       expect(manifest.version).toBe(claude.version);
       expect(manifest.description).toBe(sentence);
     }
+    expect(/^version: (.+)$/m.exec(front)?.[1]).toBe(claude.version);
     expect(cursor.author.name).toBe(claude.author.name);
     expect(cursor.repository).toBe(claude.repository);
     expect(claude.keywords).toEqual(expect.arrayContaining(cursor.keywords));

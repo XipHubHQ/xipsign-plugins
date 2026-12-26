@@ -1,7 +1,7 @@
 ---
 name: xipsign
 description: Send a PDF for signature with XipSign, see who still has to sign, get the signed copy, or cancel an envelope, with your XipSign API key. Use when someone asks to send a document for signature, who still has to sign, for the signed copy, or to cancel an envelope.
-version: 1.0.0
+version: 1.0.1
 metadata:
   openclaw:
     requires:
@@ -33,14 +33,18 @@ If an answer holds `error`, tell the person its `message`.
 ## Send a document for signature
 
 Ask the person for the PDF, at most 25 MB, a title, and each recipient's name and email address, in
-the order they sign, and who only gets a copy (`"role": "copy"`), at most 10 recipients. Use only the
-names and addresses they give you.
+the order they take their turns, at most 10 recipients: who signs, who approves
+(`"role": "approver"`) and who only gets a copy (`"role": "copy"`). At least one signs. For a signer
+who signs in person, on someone else's device, ask for that person's address too and send it as
+`host_email`: the link goes there, and `email` stays the signer's own. Use only the names and
+addresses they give you.
 
 An envelope expires 14 days from now unless they name another day, at most 365 days away. In
 `expires_at`, replace `YYYY-MM-DD` with that day.
 
-Before you send, show them the title, the file, every recipient and the day it expires, say whether
-the key is a test or a live key, and send only once they say yes. Ask again for each envelope.
+Before you send, show them the title, the file, every recipient with their role and any host's
+address, and the day it expires, say whether the key is a test or a live key, and send only once they
+say yes. Ask again for each envelope.
 
 Set `REQUEST_ID` to a new unique text for each envelope, such as a UUID, and use the same one again only
 to retry the same request. Put the file's name, the title and each name and address into the JSON as
@@ -64,8 +68,8 @@ EOF
 rm xipsign-start.json xipsign-end.json
 ```
 
-The answer is the envelope, with its `id`. Recipients sign in the order listed. For all at once, add
-`"routing": "at_once"` beside `"recipients"`.
+The answer is the envelope, with its `id`. Signers and approvers take their turns in the order listed.
+For all at once, add `"routing": "at_once"` beside `"recipients"`.
 
 With no `fields`, no signature is drawn on the document's pages: each signature shows on the certificate
 of completion, the signed copy's last pages. To put one on a page, add `fields`, as the
@@ -80,7 +84,7 @@ curl -sS 'https://api.xipsign.com/envelopes?state=waiting' -H "Authorization: Be
 
 The other states are `completed`, `declined`, `expired` and `canceled`. It lists the newest first.
 If `has_more` is true, pass `next_cursor` as `starting_after` for the page after. `waiting_on` names
-the signers whose turn it is, and `declined_by` the signer who declined, if one did. Tell the person
+those whose turn it is, and `declined_by` who declined, if anyone did. Tell the person
 who each envelope is waiting on, by name.
 
 To find one by words in its title, or in a recipient's name or email address:
@@ -100,8 +104,9 @@ For one envelope:
 curl -sS https://api.xipsign.com/envelopes/ID -H "Authorization: Bearer $XIPSIGN_KEY"
 ```
 
-Each of its `recipients` has a `role`, `signer` or
-`copy`, and a `status`: `pending`, `opened`, `adopted`, `signed` or `declined`.
+Each of its `recipients` has a `role`, `signer`,
+`approver` or `copy`, and a `status`: `pending`, `opened`, `adopted`, `signed`, `approved`,
+`declined` or `handed_off`.
 
 ## Get the signed copy
 

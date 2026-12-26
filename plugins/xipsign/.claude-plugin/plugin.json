@@ -1,7 +1,7 @@
 {
   "name": "xipsign",
   "displayName": "XipSign",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Ask Claude who still has to sign, start an envelope, and get the signed copy.",
   "author": {
     "name": "XipHub",

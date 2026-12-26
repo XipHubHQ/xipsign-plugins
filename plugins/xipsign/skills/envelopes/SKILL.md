@@ -16,21 +16,25 @@ the other states are `completed`, `declined`, `expired` and `canceled`. It lists
 If `has_more` is true, pass `next_cursor` as `starting_after` for the page after.
 
 Each envelope in `data` has its `id`, `title`, `status` and `state`, its `recipients` by name,
-`waiting_on`, the signers whose turn it is, and `declined_by`, the signer who declined, if one did.
+`waiting_on`, those whose turn it is, and `declined_by`, who declined, if anyone did.
 Tell the person who each envelope is waiting on, by name.
 
 For one envelope, call `get_envelope` with its `id`. Each of its `recipients` has a `role`,
-`signer` or `copy`, and a `status`: `pending`, `opened`, `adopted`, `signed` or `declined`, with
-`signed_at` once they've signed, and `declined_at` and `decline_reason` if they declined.
+`signer`, `approver` or `copy`, and a `status`: `pending`, `opened`, `adopted`, `signed`,
+`approved`, `declined` or `handed_off`, with `signed_at` or `approved_at` once they have,
+`declined_at` and `decline_reason` if they declined, and `handed_off_to`, the `id` of who took their
+turn, if they handed it on.
 
 An envelope whose `status` is `signed` has every signature and is waiting on its seal. It has no
 signed copy until its `status` is `completed`.
 
 ## Start an envelope
 
-Ask the person who signs, with each one's name and email address, in the order they sign, and who
-only gets a copy. Use only the names and addresses they give you. Then call `start_envelope` with
-those people in that order, and the title if they gave one.
+Ask the person who signs, who approves and who only gets a copy, with each one's name and email
+address, in the order they take their turns. At least one signs. For a signer who signs in person,
+on someone else's device, ask for that person's address too and pass it as `host_email`: the link
+goes there. Use only the names and addresses they give you. Then call `start_envelope` with those
+people in that order, each with their role, and the title if they gave one.
 
 It answers a link to a new envelope in XipSign with the title and the people filled in. Give the
 person the link: they open it, add the document, place the fields and send it. Nothing is sent,
